@@ -113,6 +113,19 @@ def test_phrase_derived_alternative_is_not_applied_word_for_word() -> None:
     assert engine.safe_replacement_for("utilize", "verb") == "use"
 
 
+def test_lookup_payload_reports_every_sense() -> None:
+    """A single-sense payload says 'check: approved' and hides the verb."""
+    from ste100.dictionary.engine import get_default_engine
+
+    engine = get_default_engine()
+    payload = engine.lookup_payload("check")
+    senses = {s["part_of_speech"]: s["status"] for s in payload["senses"]}
+    assert senses == {"noun": "approved", "verb": "unapproved"}
+
+    # Single-sense entries stay as they were — no empty key added.
+    assert "senses" not in engine.lookup_payload("remove")
+
+
 def test_dictionary_pos_maps_spacy_tags() -> None:
     assert dictionary_pos("NOUN") == "noun"
     assert dictionary_pos("AUX") == "verb"
